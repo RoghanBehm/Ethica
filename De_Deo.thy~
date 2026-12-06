@@ -1,5 +1,5 @@
 theory De_Deo
-  imports Modal
+  imports Modal Refactor.Refactor_Setup
 begin
 
 locale vocab =
@@ -91,7 +91,7 @@ lemma substance_not_mode: "Substance x \<Longrightarrow> \<not> Mode x"
 lemma substance_nature: "Substance x \<Longrightarrow> nature_of x = {n. Attribute_of x n}"
   by (auto simp: nature_of_char substance_not_mode)
 (* ****** *)
-proposition P1: "Substance x \<Longrightarrow> Mode_of y x \<Longrightarrow> \<not>CT x y "
+proposition P1: "Substance x \<Longrightarrow> Mode_of y x \<Longrightarrow> \<not>CT x y"
   unfolding Substance_def Mode_of_def by blast
 
 proposition P2:
@@ -103,14 +103,42 @@ proposition P2:
 proposition P3: "\<not> shared_nature x y \<Longrightarrow> \<not>Det x y \<and> \<not>Det y x"
   using not_common cause_ct by blast
 
+
+\<comment> \<open>It seems that the rhs of the disjunction can't be proven without an additional axiom.
+   We can show that a difference of modes implies inequality, but not that inequality implies
+   a difference of modes when attributes are equal.\<close>
 proposition P4:
   assumes "x \<noteq> y"
-  shows "Attribute_of x \<noteq> Attribute_of y \<or> (\<exists> c. Mode_of x c \<noteq> Mode_of y c)"
-  using assms unfolding Substance_def Mode_of_def Attribute_of_def involves_nec constitutes_essenc
+  shows "(\<exists>n. Attribute_of x n \<noteq> Attribute_of y n) \<or> (\<exists> c. Mode_of x c \<noteq> Mode_of y c)"
+proof (cases "\<exists>n. Attribute_of x n \<noteq> Attribute_of y n")
+  case True
+  then show ?thesis by auto
+next
+  case False
+  then have shared_attrs: "\<forall>n. Attribute_of x n = Attribute_of y n" by auto
+  show ?thesis sorry  
+qed
 
-
-
+\<comment> \<open> I'm not sure that \<not> shared_nature x y is provable without another axiom \<close>
+proposition P5:
+  assumes "Substance x" and "Substance y" and "x \<noteq> y"
+  shows "\<not>(shared_nature x y \<or> (\<forall>n. Attribute_of x n = Attribute_of y n))"
+proof
+  assume "shared_nature x y \<or> (\<forall>n. Attribute_of x n = Attribute_of y n)"
+  then show False
+  proof
+    assume "\<forall>n. Attribute_of x n = Attribute_of y n"
+    then show False using assms P4 substance_not_mode unfolding Mode_def by blast
+  next
+    assume "shared_nature x y"
+    then have "nature_of x \<inter> nature_of y \<noteq> {}"
+      unfolding shared_nature_def .
+    show False using assms substance_nature P4 unfolding Substance_def nature_of_def sorry
+  qed
+qed
 end
+
+
 
 
 end

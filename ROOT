@@ -1,11 +1,9 @@
 session Ethica = HOL +
   options [document = pdf, document_output = "output"]
-  theories De_Deo Modal
-(*theories [document = false]
-    A
-    B
+  sessions
+    Refactor
   theories
-    C
-    D*)
+    De_Deo
+    Modal
   document_files
     "root.tex"

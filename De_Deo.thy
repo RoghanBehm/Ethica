@@ -1,5 +1,5 @@
 theory De_Deo
-  imports Modal
+  imports Modal Refactor.Refactor_Setup
 begin
 
 locale vocab =
@@ -136,7 +136,22 @@ proof
     show False using assms substance_nature P4 unfolding Substance_def nature_of_def sorry
   qed
 qed
+
+proposition P6: 
+  assumes "Substance x" and "Substance y" and "x \<noteq> y" 
+  shows "\<not>(Det x y) \<and> \<not>(Det y x)"
+proof -
+  have "\<not>(\<forall>n. Attribute_of x n = Attribute_of y n)"
+    using P5 assms(1) assms(2) assms(3) by simp
+  then have "\<not> shared_nature x y" using P2 assms(1) assms(2) assms(3)
+    using P5 by blast
+  then show ?thesis using P3 assms by auto
+qed
 end
+
+
+
+
 
 
 end

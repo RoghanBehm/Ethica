@@ -142,11 +142,22 @@ proposition P6:
   shows "\<not>(Det x y) \<and> \<not>(Det y x)"
 proof -
   have "\<not>(\<forall>n. Attribute_of x n = Attribute_of y n)"
-    using P5 assms(1) assms(2) assms(3) by simp
-  then have "\<not> shared_nature x y" using P2 assms(1) assms(2) assms(3)
+    using P5 assms by simp
+  then have "\<not> shared_nature x y" using P2 assms
     using P5 by blast
   then show ?thesis using P3 assms by auto
 qed
+
+
+corollary P6_cor:
+  assumes "Substance x" and "t \<noteq> x"
+  shows "\<not> Det t x"
+proof
+  assume "Det t x"
+  then have "CT x t" by (rule cause_ct)
+  with assms show False unfolding Substance_def by auto
+qed
+
 end
 
 
